@@ -30,15 +30,20 @@
 
 ## Screenshots
 
-> Add captured screenshots from `https://clinical-soap-audit.streamlit.app/` into `docs/screenshots/` to display them directly here:
+### 1. Live Prompt Tester (Groq)
+Paste any synthetic transcript (or pick from 20 edge cases), inspect or tweak Prompt v1 & v2, and run live side-by-side SOAP generation with QA flags and highlighted HIPAA redaction badges.
 
-| View | Screenshot |
-| :--- | :--- |
-| **Live Prompt Tester (v1 vs. v2)** | `docs/screenshots/live_prompt_tester.png` *(add capture)* |
-| **20-Case Benchmark Overview** | `docs/screenshots/benchmark_dashboard.png` *(add capture)* |
-| **Jira Bug Report & Doctor Summary** | `docs/screenshots/bug_report_view.png` *(add capture)* |
+![Live Prompt Tester (Groq)](docs/screenshots/live_prompt_tester.png)
 
-*(To populate: save PNGs to `docs/screenshots/` and convert each filename above to `![Alt Text](docs/screenshots/...)`.)*
+### 2. 20-Case Benchmark Results (`openai/gpt-oss-120b` + `--llm-judge`)
+At-a-glance KPI comparison cards with `v1` vs. `v2` progress bars, defect reduction metrics, and a side-by-side encounter inspector.
+
+![20-Case Benchmark Results](docs/screenshots/benchmark_dashboard.png)
+
+### 3. Bug Report & Plain-English Doctor Summary
+Translates any failed encounter into both a jargon-free clinician summary and a downloadable Jira/Linear-ready Markdown engineering ticket.
+
+![Bug Report & Doctor Summary](docs/screenshots/bug_report_view.png)
 
 ---
 
