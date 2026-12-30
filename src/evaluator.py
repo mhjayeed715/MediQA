@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from pathlib import Path
 from typing import List, Optional
 
@@ -216,10 +217,10 @@ def _run_llm_judge(
 ) -> List[QaDefect]:
     """Optional live LLM-as-a-Judge semantic check (Gemini or Groq)."""
     judge_template = (prompts_dir / "judge_prompt.txt").read_text(encoding="utf-8")
-    prompt = judge_template.format(
-        transcript_text=case.transcript_text,
-        ground_truth_json=json.dumps(case.ground_truth.model_dump(), indent=2),
-        soap_note_json=json.dumps(soap_output.soap_note.model_dump(), indent=2),
+    prompt = (
+        judge_template.replace("{transcript_text}", case.transcript_text)
+        .replace("{ground_truth_json}", json.dumps(case.ground_truth.model_dump(), indent=2))
+        .replace("{soap_note_json}", json.dumps(soap_output.soap_note.model_dump(), indent=2))
     )
 
     raw_response = ""
@@ -241,14 +242,24 @@ def _run_llm_judge(
     elif provider == "groq":
         from groq import Groq  # type: ignore
 
-        client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
-        model_id = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
-        resp = client.chat.completions.create(
-            model=model_id,
-            temperature=0.0,
-            response_format={"type": "json_object"},
-            messages=[{"role": "user", "content": prompt}],
-        )
+        client = Groq(api_key=os.environ.get("GROQ_API_KEY"), max_retries=5)
+        model_id = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+        for attempt in range(5):
+            try:
+                resp = client.chat.completions.create(
+                    model=model_id,
+                    temperature=0.0,
+                    response_format={"type": "json_object"},
+                    messages=[{"role": "user", "content": prompt}],
+                )
+                break
+            except Exception as exc:
+                if "rate_limit" in str(exc).lower() or "429" in str(exc):
+                    if attempt == 4:
+                        raise
+                    time.sleep(2.5 * (attempt + 1))
+                else:
+                    raise
         raw_response = resp.choices[0].message.content or "{}"
     else:
         return []

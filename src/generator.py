@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from pathlib import Path
 from typing import Dict
 
@@ -207,7 +208,7 @@ def generate_soap_note(
         raise FileNotFoundError(f"Prompt file not found: {prompt_path}")
 
     template = prompt_path.read_text(encoding="utf-8")
-    rendered_prompt = template.format(transcript_text=case.transcript_text)
+    rendered_prompt = template.replace("{transcript_text}", case.transcript_text)
 
     if provider == "gemini":
         from google import genai  # type: ignore
@@ -233,14 +234,24 @@ def generate_soap_note(
         api_key = os.environ.get("GROQ_API_KEY")
         if not api_key:
             raise EnvironmentError("GROQ_API_KEY is required when provider='groq'.")
-        model_id = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
-        client = Groq(api_key=api_key)
-        response = client.chat.completions.create(
-            model=model_id,
-            temperature=0.0,
-            response_format={"type": "json_object"},
-            messages=[{"role": "user", "content": rendered_prompt}],
-        )
+        model_id = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
+        client = Groq(api_key=api_key, max_retries=5)
+        for attempt in range(5):
+            try:
+                response = client.chat.completions.create(
+                    model=model_id,
+                    temperature=0.0,
+                    response_format={"type": "json_object"},
+                    messages=[{"role": "user", "content": rendered_prompt}],
+                )
+                break
+            except Exception as exc:
+                if "rate_limit" in str(exc).lower() or "429" in str(exc):
+                    if attempt == 4:
+                        raise
+                    time.sleep(2.5 * (attempt + 1))
+                else:
+                    raise
         payload = _extract_json_payload(response.choices[0].message.content or "{}")
     else:
         raise ValueError(f"Unsupported provider '{provider}'. Use 'gemini', 'groq', or 'mock'.")
