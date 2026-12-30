@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/docs/qa_comparison_report.html"
+    }
+  ]
+}
