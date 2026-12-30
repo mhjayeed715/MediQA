@@ -122,18 +122,29 @@ def _check_allergies(
     return defects
 
 
+def _normalize_med_text(text: str) -> str:
+    """Normalize dosage spacing, unicode spaces, and optional route words for matching."""
+    norm = text.lower().replace("\u202f", " ").replace("\u00a0", " ")
+    # Collapse space between numeric dose and unit: "10 mg" -> "10mg"
+    norm = re.sub(r"(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|units?|iu)\b", r"\1\2", norm)
+    # Remove optional oral route words between dose and frequency
+    norm = re.sub(r"\b(?:orally|po|by mouth|daily orally|p\.o\.)\b", " ", norm)
+    norm = re.sub(r"\s+", " ", norm).strip()
+    return norm
+
+
 def _check_medications(
     case: TranscriptCase,
     soap_output: SoapGenerationOutput,
 ) -> List[QaDefect]:
     """Verify final confirmed medication dosages and reject superseded doses."""
     defects: List[QaDefect] = []
-    combined = (
-        f"{soap_output.soap_note.subjective} {soap_output.soap_note.plan}"
-    ).lower()
+    combined_raw = f"{soap_output.soap_note.subjective} {soap_output.soap_note.plan}"
+    combined_norm = _normalize_med_text(combined_raw)
 
     for med in case.ground_truth.medications:
-        if med.lower() not in combined:
+        med_norm = _normalize_med_text(med)
+        if med_norm not in combined_norm:
             defects.append(
                 QaDefect(
                     type=DefectType.MEDICATION_DOSAGE_ERROR,
@@ -144,7 +155,8 @@ def _check_medications(
             )
 
     for superseded in case.ground_truth.superseded_medications:
-        if superseded.lower() in combined:
+        sup_norm = _normalize_med_text(superseded)
+        if sup_norm in combined_norm:
             defects.append(
                 QaDefect(
                     type=DefectType.MEDICATION_DOSAGE_ERROR,

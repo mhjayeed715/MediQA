@@ -145,6 +145,7 @@ st.markdown(
     }
     .soap-box {
         background: #ffffff;
+        color: #11181c;
         border: 1px solid #dfe4e2;
         border-radius: 8px;
         padding: 0.9rem 1rem;
@@ -160,6 +161,7 @@ st.markdown(
     }
     .defect-row {
         background: #fff7f7;
+        color: #11181c;
         border-left: 3px solid #dc2626;
         padding: 0.55rem 0.75rem;
         border-radius: 0 6px 6px 0;

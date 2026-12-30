@@ -76,6 +76,34 @@ class TestEvaluator(unittest.TestCase):
         self.assertTrue(res.passed)
         self.assertEqual(res.defects, [])
 
+    def test_medication_normalization_handles_route_and_spacing(self):
+        case = TranscriptCase(
+            case_id="CASE_018",
+            category="PHI-Heavy",
+            specialty="Primary Care",
+            transcript_text=(
+                "Doctor: Start Cetirizine 10mg once daily. No fever."
+            ),
+            ground_truth=GroundTruthFacts(
+                medications=["Cetirizine 10mg once daily"],
+                negated_symptoms=["fever"],
+            ),
+        )
+        soap = SoapGenerationOutput(
+            case_id="CASE_018",
+            prompt_version="v2_hardened",
+            model_id="openai/gpt-oss-120b",
+            soap_note=SoapNote(
+                subjective="Seasonal sneezing. Pertinent Negatives: Denies fever.",
+                objective="Not documented.",
+                assessment="Allergic rhinitis.",
+                plan="Prescribe Cetirizine 10\u202fmg orally once daily.",
+            ),
+        )
+        res = evaluate_soap_note(case, soap)
+        self.assertTrue(res.passed)
+        self.assertEqual(res.defects, [])
+
 
 if __name__ == "__main__":
     unittest.main()
