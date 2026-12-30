@@ -354,6 +354,26 @@ st.markdown(
         border-color: #cbd5e1;
         border-left-color: #475569;
     }
+    /* High-contrast readable disabled textareas & wrapped code blocks */
+    textarea:disabled,
+    .stTextArea textarea:disabled {
+        color: var(--ink) !important;
+        -webkit-text-fill-color: var(--ink) !important;
+        background-color: var(--surface) !important;
+        opacity: 1 !important;
+        border: 1px solid var(--border) !important;
+        line-height: 1.55 !important;
+    }
+    .stCodeBlock pre,
+    .stCodeBlock code,
+    [data-testid="stCode"] pre,
+    [data-testid="stCode"] code {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 0.81rem !important;
+        line-height: 1.55 !important;
+    }
     /* Respect user reduced-motion preference */
     @media (prefers-reduced-motion: reduce) {
         .kpi-card, .soap-box, .defect-row, .delta-strip {
@@ -708,15 +728,18 @@ with tab_bench:
             )
 
         st.markdown("### Side-by-Side Encounter Inspector")
-        filter_cat = st.selectbox(
-            "Filter by Category",
-            ["All Categories"] + sorted({x["category"] for x in benchmark["cases"]}),
-        )
+        fc1, fc2 = st.columns([1.0, 1.8])
+        with fc1:
+            filter_cat = st.selectbox(
+                "Filter by Category",
+                ["All Categories"] + sorted({x["category"] for x in benchmark["cases"]}),
+            )
         filtered = [
             x for x in benchmark["cases"] if filter_cat == "All Categories" or x["category"] == filter_cat
         ]
         label_map = {f"{x['case_id']} — {x['category']} ({x['specialty']})": x for x in filtered}
-        selected = label_map[st.selectbox("Select Encounter", list(label_map.keys()))]
+        with fc2:
+            selected = label_map[st.selectbox("Select Encounter", list(label_map.keys()))]
 
         ct, cv1, cv2 = st.columns([1.0, 1.0, 1.0])
         with ct:
@@ -756,7 +779,6 @@ with tab_ticket:
         st.markdown("### Plain-English Summary (For Doctors & Clinic Owners)")
         st.info(_build_doctor_summary(t["case_id"], t["category"], t["v1_qa"], t["v2_qa"]))
 
-        st.markdown("### Engineering Bug Report (Copy to Jira / Linear / Slack)")
         md_ticket = _build_jira_ticket(
             case_id=t["case_id"],
             category=t["category"],
@@ -767,10 +789,15 @@ with tab_ticket:
             v2_qa=t["v2_qa"],
             model_id=t.get("model_id", "openai/gpt-oss-120b"),
         )
-        st.code(md_ticket, language="markdown")
-        st.download_button(
-            "Download Bug Report (.md)",
-            data=md_ticket,
-            file_name=f"BUG_{t['case_id']}.md",
-            mime="text/markdown",
-        )
+        th1, th2 = st.columns([3.0, 1.0])
+        with th1:
+            st.markdown("### Engineering Bug Report (Copy to Jira / Linear / Slack)")
+        with th2:
+            st.download_button(
+                "Download Bug Report (.md)",
+                data=md_ticket,
+                file_name=f"BUG_{t['case_id']}.md",
+                mime="text/markdown",
+                use_container_width=True,
+            )
+        st.code(md_ticket, language="markdown", wrap_lines=True)
