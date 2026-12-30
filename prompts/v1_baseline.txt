@@ -1,0 +1,15 @@
+You are a medical scribe assistant. Convert the following doctor-patient conversation transcript into a structured SOAP note in JSON format.
+
+Return a JSON object with this exact structure:
+{
+  "soap_note": {
+    "subjective": "...",
+    "objective": "...",
+    "assessment": "...",
+    "plan": "..."
+  },
+  "evidence_quotes": ["..."]
+}
+
+Transcript:
+{transcript_text}
