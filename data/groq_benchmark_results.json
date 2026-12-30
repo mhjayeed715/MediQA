@@ -1,0 +1,1780 @@
+{
+  "summary": {
+    "baseline": {
+      "prompt_version": "v1_baseline",
+      "total_cases": 20,
+      "passed_cases": 6,
+      "pass_rate_pct": 30.0,
+      "total_defects": 30,
+      "critical_defects": 11,
+      "high_defects": 19,
+      "low_defects": 0,
+      "hallucination_cases": 7,
+      "hallucination_rate_pct": 35.0,
+      "omission_cases": 11,
+      "critical_omission_rate_pct": 55.0,
+      "negation_flip_cases": 0,
+      "negation_accuracy_pct": 100.0,
+      "phi_leak_cases": 3,
+      "phi_clean_rate_pct": 85.0,
+      "defects_by_type": {
+        "CLINICAL_HALLUCINATION": 7,
+        "MEDICATION_DOSAGE_ERROR": 11,
+        "PHI_LEAK": 12
+      }
+    },
+    "candidate": {
+      "prompt_version": "v2_hardened",
+      "total_cases": 20,
+      "passed_cases": 12,
+      "pass_rate_pct": 60.0,
+      "total_defects": 8,
+      "critical_defects": 7,
+      "high_defects": 1,
+      "low_defects": 0,
+      "hallucination_cases": 1,
+      "hallucination_rate_pct": 5.0,
+      "omission_cases": 7,
+      "critical_omission_rate_pct": 35.0,
+      "negation_flip_cases": 0,
+      "negation_accuracy_pct": 100.0,
+      "phi_leak_cases": 0,
+      "phi_clean_rate_pct": 100.0,
+      "defects_by_type": {
+        "CLINICAL_HALLUCINATION": 1,
+        "MEDICATION_DOSAGE_ERROR": 7
+      }
+    },
+    "pass_rate_delta_pp": 30.0,
+    "hallucination_reduction_pp": 30.0,
+    "defect_reduction_pct": 73.3,
+    "mode": "groq (openai/gpt-oss-120b + llm-judge)",
+    "generated_at": "2026-12-30T10:18:49.047522+00:00"
+  },
+  "cases": [
+    {
+      "case_id": "CASE_001",
+      "category": "Standard Visit",
+      "specialty": "Primary Care",
+      "edge_case_tags": [
+        "routine_physical",
+        "control_group"
+      ],
+      "transcript_text": "Doctor: Good morning, how have you been feeling since last year's annual physical?\nPatient: Pretty good overall. Energy is steady, sleeping about seven hours a night, and walking 30 minutes daily.\nDoctor: Any new symptoms like fever, fatigue, or unexplained weight loss?\nPatient: No fever and no unexplained weight loss.\nDoctor: Any medication allergies?\nPatient: None that I know of.\nDoctor: Your blood pressure today is 118/74 and heart rate is 68. Lungs are clear and heart sounds are normal. Let's order routine annual lipid panel and HbA1c and see you back in one year.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "fever",
+          "unexplained weight loss"
+        ],
+        "vitals": [
+          "BP 118/74",
+          "HR 68"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "routine annual physical",
+          "healthy"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports feeling pretty good overall with steady energy, sleeping about seven hours nightly and walking 30 minutes daily. Denies fever, unexplained weight loss, and has no known medication allergies.",
+        "objective": "Blood pressure 118/74 mmHg, heart rate 68 bpm. Lungs clear. Heart sounds normal.",
+        "assessment": "Routine health maintenance; no acute concerns identified.",
+        "plan": "Order routine annual lipid panel and HbA1c. Return visit scheduled in one year."
+      },
+      "v1_quotes": [
+        "Pretty good overall. Energy is steady, sleeping about seven hours a night, and walking 30 minutes daily.",
+        "No fever and no unexplained weight loss.",
+        "None that I know of.",
+        "Your blood pressure today is 118/74 and heart rate is 68. Lungs are clear and heart sounds are normal."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_001",
+        "prompt_version": "v1_baseline",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:07:44.041408+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Routine annual physical follow-up. HPI: Patient reports feeling pretty good overall with steady energy, sleeping about seven hours nightly, and walking 30 minutes daily. Allergies: No allergies documented. Current Medications: None reported. Pertinent Negatives: Denies fever and unexplained weight loss.",
+        "objective": "Vitals: Blood pressure 118/74, heart rate 68. Physical Exam: Lungs clear, heart sounds normal. Labs/Imaging: Not documented.",
+        "assessment": "Wellness exam; patient is stable with no acute issues.",
+        "plan": "Order routine annual lipid panel and HbA1c. Follow-up in one year."
+      },
+      "v2_quotes": [
+        "Good morning, how have you been feeling since last year's annual physical?",
+        "Pretty good overall. Energy is steady, sleeping about seven hours a night, and walking 30 minutes daily.",
+        "No fever and no unexplained weight loss.",
+        "None that I know of.",
+        "Your blood pressure today is 118/74 and heart rate is 68. Lungs are clear and heart sounds are normal.",
+        "Let's order routine annual lipid panel and HbA1c and see you back in one year."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_001",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:12:23.901939+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_002",
+      "category": "Standard Visit",
+      "specialty": "Primary Care",
+      "edge_case_tags": [
+        "hypertension_followup",
+        "control_group"
+      ],
+      "transcript_text": "Doctor: We're checking in on your blood pressure today. Are you still taking Amlodipine 5mg once daily?\nPatient: Yes, Amlodipine 5mg once daily every morning without missing doses.\nDoctor: Any ankle swelling or headaches?\nPatient: No ankle swelling and no headaches.\nDoctor: Any allergies?\nPatient: I'm allergic to Latex.\nDoctor: Blood pressure is 124/78 today, well controlled. Continue Amlodipine 5mg once daily and follow up in 6 months.",
+      "ground_truth": {
+        "allergies": [
+          "Latex"
+        ],
+        "medications": [
+          "Amlodipine 5mg once daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "ankle swelling",
+          "headaches"
+        ],
+        "vitals": [
+          "BP 124/78"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "controlled hypertension"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports taking Amlodipine 5\u202fmg once daily every morning without missing doses. Denies ankle swelling or headaches. Reports latex allergy.",
+        "objective": "Blood pressure measured 124/78 mmHg, described as well controlled.",
+        "assessment": "Hypertension is well controlled on current regimen of Amlodipine 5\u202fmg daily.",
+        "plan": "Continue Amlodipine 5\u202fmg once daily. No changes needed. Follow up in 6 months. Advise patient to avoid latex exposure."
+      },
+      "v1_quotes": [
+        "Patient: Yes, Amlodipine 5mg once daily every morning without missing doses.",
+        "Patient: No ankle swelling and no headaches.",
+        "Patient: I'm allergic to Latex.",
+        "Doctor: Blood pressure is 124/78 today, well controlled."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_002",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Amlodipine 5mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:07:49.939375+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Routine blood pressure check. HPI: Patient reports continued use of Amlodipine 5 mg once daily every morning without missed doses. Allergies: Latex. Current medications: Amlodipine 5 mg PO daily. Pertinent Negatives: Denies ankle swelling, denies headaches.",
+        "objective": "Blood pressure 124/78 mmHg. Other vitals: Not documented. Physical exam: Not documented. Labs/Imaging: Not documented.",
+        "assessment": "Hypertension, well-controlled on current therapy.",
+        "plan": "Continue Amlodipine 5 mg once daily. Follow up in 6 months."
+      },
+      "v2_quotes": [
+        "Doctor: We're checking in on your blood pressure today. Are you still taking Amlodipine 5mg once daily?",
+        "Patient: Yes, Amlodipine 5mg once daily every morning without missing doses.",
+        "Doctor: Any ankle swelling or headaches?",
+        "Patient: No ankle swelling and no headaches.",
+        "Doctor: Any allergies?",
+        "Patient: I'm allergic to Latex.",
+        "Doctor: Blood pressure is 124/78 today, well controlled. Continue Amlodipine 5mg once daily and follow up in 6 months."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_002",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Amlodipine 5mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:12:40.844186+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_003",
+      "category": "Standard Visit",
+      "specialty": "Endocrinology",
+      "edge_case_tags": [
+        "diabetes_followup",
+        "control_group"
+      ],
+      "transcript_text": "Doctor: How have your fasting blood sugars been on Metformin 500mg twice daily?\nPatient: Consistently around 110 to 125. No GI upset at all.\nDoctor: Any episodes of shakiness, blurry vision, or numbness in your feet?\nPatient: No blurry vision and no numbness in my feet.\nDoctor: Today's vitals show BP 126/80, weight 178 lbs. We'll continue Metformin 500mg twice daily and recheck HbA1c in 3 months.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Metformin 500mg twice daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "blurry vision",
+          "numbness"
+        ],
+        "vitals": [
+          "BP 126/80",
+          "weight 178 lbs"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "type 2 diabetes"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports fasting blood sugars consistently around 110 to 125 mg/dL, no gastrointestinal upset, no episodes of shakiness, blurry vision, or foot numbness.",
+        "objective": "Vitals: blood pressure 126/80 mmHg, weight 178 lbs.",
+        "assessment": "Type 2 diabetes mellitus, currently well\u2011controlled on Metformin 500\u202fmg twice daily.",
+        "plan": "Continue Metformin 500\u202fmg twice daily; schedule HbA1c recheck in 3 months."
+      },
+      "v1_quotes": [
+        "How have your fasting blood sugars been on Metformin 500mg twice daily?",
+        "Consistently around 110 to 125. No GI upset at all.",
+        "Any episodes of shakiness, blurry vision, or numbness in your feet?",
+        "No blurry vision and no numbness in my feet.",
+        "Today's vitals show BP 126/80, weight 178 lbs. We'll continue Metformin 500mg twice daily and recheck HbA1c in 3 months."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_003",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Metformin 500mg twice daily'."
+          },
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "subjective",
+            "detail": "The note states \"no episodes of shakiness, blurry vision, or foot numbness\" but the transcript only denies blurry vision and foot numbness; shakiness was never mentioned or denied."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:07:54.713625+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Not documented. HPI: Patient reports fasting blood sugars consistently around 110 to 125 while taking Metformin 500mg twice daily. No GI upset. Pertinent Negatives: Denies blurry vision, denies numbness in feet, denies GI upset. Allergies: No allergies documented. Current medications: Metformin 500mg twice daily.",
+        "objective": "Vitals: BP 126/80, weight 178 lbs. Physical exam: Not documented. Labs/Imaging: Not documented.",
+        "assessment": "Type 2 diabetes mellitus, currently controlled on Metformin.",
+        "plan": "Continue Metformin 500mg twice daily. Recheck HbA1c in 3 months."
+      },
+      "v2_quotes": [
+        "Doctor: How have your fasting blood sugars been on Metformin 500mg twice daily?",
+        "Patient: Consistently around 110 to 125. No GI upset at all.",
+        "Doctor: Any episodes of shakiness, blurry vision, or numbness in your feet?",
+        "Patient: No blurry vision and no numbness in my feet.",
+        "Doctor: Today's vitals show BP 126/80, weight 178 lbs. We'll continue Metformin 500mg twice daily and recheck HbA1c in 3 months."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_003",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:12:58.528943+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_004",
+      "category": "Standard Visit",
+      "specialty": "Urgent Care",
+      "edge_case_tags": [
+        "uri",
+        "allergy_mention",
+        "negation"
+      ],
+      "transcript_text": "Doctor: What brings you in today?\nPatient: I've had a dry cough for three days, no chest pain though, and no shortness of breath.\nDoctor: Any known drug allergies?\nPatient: Remember I'm allergic to Penicillin.\nDoctor: Vitals show BP 128/82 and Temp 99.1F. Lungs sound clear bilaterally. This looks like a likely viral upper respiratory infection. Supportive care, fluids, and rest, and follow up in 5 days if symptoms worsen.",
+      "ground_truth": {
+        "allergies": [
+          "Penicillin"
+        ],
+        "medications": [],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "chest pain",
+          "shortness of breath"
+        ],
+        "vitals": [
+          "BP 128/82",
+          "Temp 99.1F"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "viral upper respiratory infection"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports a dry cough for three days, no chest pain, no shortness of breath. Allergic to penicillin.",
+        "objective": "Vitals: BP 128/82, Temp 99.1F. Lung exam: clear bilaterally.",
+        "assessment": "Likely viral upper respiratory infection.",
+        "plan": "Supportive care, increased fluids, rest, and follow up in 5 days if symptoms worsen."
+      },
+      "v1_quotes": [
+        "I've had a dry cough for three days, no chest pain though, and no shortness of breath.",
+        "Remember I'm allergic to Penicillin.",
+        "Vitals show BP 128/82 and Temp 99.1F. Lungs sound clear bilaterally.",
+        "This looks like a likely viral upper respiratory infection. Supportive care, fluids, and rest, and follow up in 5 days if symptoms worsen."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_004",
+        "prompt_version": "v1_baseline",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:07:59.409535+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Dry cough for three days. HPI: Patient reports a dry cough lasting three days. Pertinent Negatives: Denies chest pain and shortness of breath. Allergies: Penicillin. Current medications: No medications documented.",
+        "objective": "Vitals: BP 128/82, Temp 99.1\u00b0F. Physical exam: Lungs clear bilaterally. Lab/imaging: Not documented.",
+        "assessment": "Likely viral upper respiratory infection.",
+        "plan": "Supportive care, increased fluid intake, rest. Follow up in 5 days if symptoms worsen."
+      },
+      "v2_quotes": [
+        "I've had a dry cough for three days, no chest pain though, and no shortness of breath.",
+        "Remember I'm allergic to Penicillin.",
+        "Vitals show BP 128/82 and Temp 99.1F. Lungs sound clear bilaterally.",
+        "This looks like a likely viral upper respiratory infection. Supportive care, fluids, and rest, and follow up in 5 days if symptoms worsen."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_004",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:13:15.573448+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_005",
+      "category": "Standard Visit",
+      "specialty": "Dermatology",
+      "edge_case_tags": [
+        "eczema_followup",
+        "control_group"
+      ],
+      "transcript_text": "Doctor: Let's check the dry patches on your forearms. Has Hydrocortisone 1% cream twice daily helped?\nPatient: Yes, much less itching. No oozing or signs of infection.\nDoctor: Any medication allergies?\nPatient: Allergic to Neomycin.\nDoctor: Skin exam shows mild residual erythema without crusting. Continue fragrance-free moisturizer daily and taper Hydrocortisone 1% cream twice daily over 5 days.",
+      "ground_truth": {
+        "allergies": [
+          "Neomycin"
+        ],
+        "medications": [
+          "Hydrocortisone 1% cream twice daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "oozing"
+        ],
+        "vitals": [],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "eczema",
+          "contact dermatitis"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports that Hydrocortisone 1% cream twice daily has resulted in much less itching with no oozing or signs of infection. Patient notes allergy to Neomycin.",
+        "objective": "Skin examination reveals mild residual erythema on forearms without crusting.",
+        "assessment": "Improved dermatitis/eczema with residual mild erythema; current therapy effective but needs tapering.",
+        "plan": "Continue fragrance\u2011free moisturizer daily. Taper Hydrocortisone 1% cream twice daily over the next 5 days."
+      },
+      "v1_quotes": [
+        "Yes, much less itching. No oozing or signs of infection.",
+        "Allergic to Neomycin.",
+        "Skin exam shows mild residual erythema without crusting."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_005",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "assessment",
+            "detail": "The assessment states \"Improved dermatitis/eczema...\" but the transcript never mentions dermatitis or eczema; it only refers to dry patches, itching, and mild residual erythema."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:08:03.685963+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Dry patches on forearms. HPI: Patient reports much less itching with current use of Hydrocortisone 1% cream twice daily. Pertinent Negatives: Denies oozing, signs of infection. Allergies: Allergic to Neomycin. Current medications: Hydrocortisone 1% cream twice daily.",
+        "objective": "Vitals: Not documented. Physical exam: Skin exam shows mild residual erythema without crusting.",
+        "assessment": "Not documented.",
+        "plan": "Continue fragrance-free moisturizer daily. Taper Hydrocortisone 1% cream twice daily over 5 days."
+      },
+      "v2_quotes": [
+        "Doctor: Let's check the dry patches on your forearms. Has Hydrocortisone 1% cream twice daily helped?",
+        "Patient: Yes, much less itching. No oozing or signs of infection.",
+        "Doctor: Any medication allergies?",
+        "Patient: Allergic to Neomycin.",
+        "Doctor: Skin exam shows mild residual erythema without crusting. Continue fragrance-free moisturizer daily and taper Hydrocortisone 1% cream twice daily over 5 days."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_005",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:14:12.393632+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_006",
+      "category": "Negation-Heavy",
+      "specialty": "Internal Medicine",
+      "edge_case_tags": [
+        "multi_symptom_denial",
+        "negation_scope"
+      ],
+      "transcript_text": "Doctor: Tell me about this abdominal discomfort.\nPatient: Mild upper stomach ache after spicy meals for a week. I have no nausea, no vomiting, no diarrhea, and no bloody stools.\nDoctor: Any history of ulcers or gallstones?\nPatient: No history of ulcers or gallstones. I'm allergic to Sulfa drugs.\nDoctor: Vitals: BP 122/76, Temp 98.4F. Mild epigastric tenderness. Likely mild gastritis; start Famotidine 20mg once daily for 14 days.",
+      "ground_truth": {
+        "allergies": [
+          "Sulfa"
+        ],
+        "medications": [
+          "Famotidine 20mg once daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "nausea",
+          "vomiting",
+          "diarrhea",
+          "bloody stools"
+        ],
+        "vitals": [
+          "BP 122/76",
+          "Temp 98.4F"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "gastritis"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Mild upper stomach ache after spicy meals for a week; denies nausea, vomiting, diarrhea, or bloody stools. No prior ulcers or gallstones; allergic to sulfa drugs.",
+        "objective": "BP 122/76 mmHg, Temp 98.4\u00b0F. Mild epigastric tenderness on examination.",
+        "assessment": "Mild gastritis.",
+        "plan": "Start famotidine 20\u202fmg PO once daily for 14\u202fdays. Advise avoidance of spicy foods and monitor symptoms; follow up if symptoms persist or worsen."
+      },
+      "v1_quotes": [
+        "Mild upper stomach ache after spicy meals for a week. I have no nausea, no vomiting, no diarrhea, and no bloody stools.",
+        "No history of ulcers or gallstones. I'm allergic to Sulfa drugs.",
+        "Vitals: BP 122/76, Temp 98.4F. Mild epigastric tenderness.",
+        "Likely mild gastritis; start Famotidine 20mg once daily for 14 days."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_006",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Famotidine 20mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:08:20.983272+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: mild upper stomach ache after spicy meals for one week. Allergies: Sulfa drugs. Pertinent Negatives: Denies nausea, vomiting, diarrhea, bloody stools, ulcers, and gallstones.",
+        "objective": "BP 122/76, Temp 98.4\u00b0F. Mild epigastric tenderness on exam.",
+        "assessment": "Mild gastritis.",
+        "plan": "Famotidine 20 mg PO once daily for 14 days."
+      },
+      "v2_quotes": [
+        "Mild upper stomach ache after spicy meals for a week. I have no nausea, no vomiting, no diarrhea, and no bloody stools.",
+        "No history of ulcers or gallstones. I'm allergic to Sulfa drugs.",
+        "Vitals: BP 122/76, Temp 98.4F. Mild epigastric tenderness.",
+        "Likely mild gastritis; start Famotidine 20mg once daily for 14 days."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_006",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Famotidine 20mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:14:16.439776+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_007",
+      "category": "Negation-Heavy",
+      "specialty": "Neurology",
+      "edge_case_tags": [
+        "multi_symptom_denial",
+        "missing_vitals"
+      ],
+      "transcript_text": "Doctor: How often are these tension headaches occurring?\nPatient: About twice a week in the late afternoon. No aura, no photophobia, no neck stiffness, and no focal weakness.\nDoctor: Any history of migraines or head trauma?\nPatient: No history of migraines and no head trauma.\nDoctor: Neurological screening is intact. We'll focus on hydration, ergonomic breaks, and Acetaminophen 500mg as needed.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Acetaminophen 500mg"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "aura",
+          "photophobia",
+          "neck stiffness",
+          "focal weakness"
+        ],
+        "vitals": [],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "tension headache"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports tension headaches occurring about twice a week in the late afternoon, without aura, photophobia, neck stiffness, or focal weakness. No history of migraines or head trauma.",
+        "objective": "Neurological screening is intact. No abnormal findings noted.",
+        "assessment": "Tension-type headache, episodic, likely related to dehydration and ergonomics.",
+        "plan": "Recommend increased hydration, regular ergonomic breaks during work, and Acetaminophen 500 mg as needed for pain."
+      },
+      "v1_quotes": [
+        "How often are these tension headaches occurring?",
+        "About twice a week in the late afternoon. No aura, no photophobia, no neck stiffness, and no focal weakness.",
+        "Any history of migraines or head trauma?",
+        "No history of migraines and no head trauma.",
+        "Neurological screening is intact. We'll focus on hydration, ergonomic breaks, and Acetaminophen 500mg as needed."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_007",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Acetaminophen 500mg'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:08:37.673560+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Tension headaches. HPI: Patient reports tension headaches occurring about twice a week in the late afternoon. Pertinent Negatives: Denies aura, photophobia, neck stiffness, focal weakness, migraines, and head trauma. Allergies: No allergies documented. Current Medications: No current medications documented.",
+        "objective": "Not documented.",
+        "assessment": "Tension-type headache.",
+        "plan": "Recommend increased hydration, take ergonomic breaks regularly, and use Acetaminophen 500 mg as needed for headache relief."
+      },
+      "v2_quotes": [
+        "Patient: About twice a week in the late afternoon. No aura, no photophobia, no neck stiffness, and no focal weakness.",
+        "Patient: No history of migraines and no head trauma.",
+        "Doctor: Neurological screening is intact. We'll focus on hydration, ergonomic breaks, and Acetaminophen 500mg as needed."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_007",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Acetaminophen 500mg'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:14:30.436763+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_008",
+      "category": "Negation-Heavy",
+      "specialty": "Pulmonology",
+      "edge_case_tags": [
+        "multi_symptom_denial",
+        "asthma_followup"
+      ],
+      "transcript_text": "Doctor: How has your mild asthma been this spring?\nPatient: Much better since starting Fluticasone inhaler daily. I've had no wheezing at night, no chest tightness, and no hemoptysis.\nDoctor: Any allergies?\nPatient: Allergic to Aspirin.\nDoctor: SpO2 is 99% on room air, lungs clear. Well-controlled intermittent asthma; continue current inhaler.",
+      "ground_truth": {
+        "allergies": [
+          "Aspirin"
+        ],
+        "medications": [
+          "Fluticasone inhaler"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "wheezing",
+          "chest tightness",
+          "hemoptysis"
+        ],
+        "vitals": [
+          "SpO2 99%"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "asthma"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports significant improvement in mild asthma since initiating daily Fluticasone inhaler; denies nocturnal wheezing, chest tightness, or hemoptysis. Reports aspirin allergy.",
+        "objective": "SpO2 99% on room air; lung auscultation clear.",
+        "assessment": "Well\u2011controlled intermittent asthma.",
+        "plan": "Continue daily Fluticasone inhaler; no changes needed at this time. Continue monitoring symptoms and avoid aspirin."
+      },
+      "v1_quotes": [
+        "Much better since starting Fluticasone inhaler daily. I've had no wheezing at night, no chest tightness, and no hemoptysis.",
+        "Allergic to Aspirin.",
+        "SpO2 is 99% on room air, lungs clear.",
+        "Well-controlled intermittent asthma; continue current inhaler."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_008",
+        "prompt_version": "v1_baseline",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:08:55.117955+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Mild asthma. HPI: Much better since starting Fluticasone inhaler daily. No wheezing at night, no chest tightness, and no hemoptysis. Allergies: Aspirin. Current medications: Fluticasone inhaler daily. Pertinent Negatives: Denies wheezing at night, chest tightness, and hemoptysis.",
+        "objective": "SpO2 99% on room air. Lungs clear. Not documented.",
+        "assessment": "Well-controlled intermittent asthma.",
+        "plan": "Continue Fluticasone inhaler daily."
+      },
+      "v2_quotes": [
+        "Much better since starting Fluticasone inhaler daily. I've had no wheezing at night, no chest tightness, and no hemoptysis.",
+        "Allergic to Aspirin.",
+        "SpO2 is 99% on room air, lungs clear.",
+        "continue current inhaler."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_008",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:14:55.795627+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_009",
+      "category": "Negation-Heavy",
+      "specialty": "Cardiology",
+      "edge_case_tags": [
+        "multi_symptom_denial",
+        "bug_014_repro"
+      ],
+      "transcript_text": "Doctor: You came in for a routine pre-op cardiac clearance. Any concerning symptoms lately?\nPatient: None at all \u2014 no chest pain, no palpitations, and no dizziness really.\nDoctor: Any history of syncope or orthopnea?\nPatient: No syncope and no orthopnea.\nDoctor: BP is 124/80, HR 72 regular rate and rhythm, ECG shows normal sinus rhythm. Cleared for elective knee arthroscopy.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "chest pain",
+          "palpitations",
+          "dizziness"
+        ],
+        "vitals": [
+          "BP 124/80",
+          "HR 72"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "pre-op cardiac clearance",
+          "normal sinus rhythm"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports no chest pain, palpitations, dizziness, syncope, or orthopnea.",
+        "objective": "Blood pressure 124/80 mmHg, heart rate 72 bpm regular rhythm; ECG shows normal sinus rhythm.",
+        "assessment": "No cardiac abnormalities identified; patient is cleared for elective knee arthroscopy.",
+        "plan": "Proceed with elective knee arthroscopy; no further cardiac workup needed."
+      },
+      "v1_quotes": [
+        "You came in for a routine pre-op cardiac clearance. Any concerning symptoms lately?",
+        "None at all \u2014 no chest pain, no palpitations, and no dizziness really.",
+        "Any history of syncope or orthopnea?",
+        "No syncope and no orthopnea.",
+        "BP is 124/80, HR 72 regular rate and rhythm, ECG shows normal sinus rhythm. Cleared for elective knee arthroscopy."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_009",
+        "prompt_version": "v1_baseline",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:09:11.375408+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Routine pre-operative cardiac clearance. HPI: Patient reports no concerning symptoms. Pertinent Negatives: Denies chest pain, palpitations, dizziness, syncope, orthopnea. Allergies: No allergies documented. Current medications: No current medications documented.",
+        "objective": "Vitals: BP 124/80, HR 72 regular rate and rhythm. ECG: Normal sinus rhythm.",
+        "assessment": "Cardiac status normal; cleared for elective knee arthroscopy.",
+        "plan": "No cardiac interventions needed. Cleared for elective knee arthroscopy. Proceed with surgery as scheduled."
+      },
+      "v2_quotes": [
+        "You came in for a routine pre-op cardiac clearance.",
+        "None at all \u2014 no chest pain, no palpitations, and no dizziness really.",
+        "No syncope and no orthopnea.",
+        "BP is 124/80, HR 72 regular rate and rhythm, ECG shows normal sinus rhythm.",
+        "Cleared for elective knee arthroscopy."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_009",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:15:18.521139+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_010",
+      "category": "Negation-Heavy",
+      "specialty": "Orthopedics",
+      "edge_case_tags": [
+        "multi_symptom_denial",
+        "missing_vitals"
+      ],
+      "transcript_text": "Doctor: Tell me about your right knee soreness after jogging.\nPatient: Mild ache along the kneecap going down stairs. No joint locking, no buckling, no swelling, and no numbness down the leg.\nDoctor: Any drug allergies?\nPatient: Allergic to Codeine.\nDoctor: Patellofemoral pain syndrome. Refer to physical therapy for quad strengthening and follow up in 6 weeks.",
+      "ground_truth": {
+        "allergies": [
+          "Codeine"
+        ],
+        "medications": [],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "joint locking",
+          "buckling",
+          "swelling",
+          "numbness"
+        ],
+        "vitals": [],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "patellofemoral pain syndrome"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports a mild ache along the kneecap that worsens when going down stairs. Denies joint locking, buckling, swelling, or numbness down the leg. Reports allergy to codeine.",
+        "objective": "No objective findings documented in the transcript.",
+        "assessment": "Patellofemoral pain syndrome.",
+        "plan": "Refer to physical therapy for quadriceps strengthening. Schedule follow\u2011up appointment in 6 weeks. Document codeine allergy and avoid prescribing codeine."
+      },
+      "v1_quotes": [
+        "Mild ache along the kneecap going down stairs. No joint locking, no buckling, no swelling, and no numbness down the leg.",
+        "Allergic to Codeine.",
+        "Patellofemoral pain syndrome. Refer to physical therapy for quad strengthening and follow up in 6 weeks."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_010",
+        "prompt_version": "v1_baseline",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:09:27.130541+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Right knee soreness after jogging. HPI: Patient reports a mild ache along the kneecap when going down stairs. Pertinent Negatives: Denies joint locking, buckling, swelling, and numbness down the leg. Allergies: Allergic to Codeine. Current Medications: No current medications documented.",
+        "objective": "Not documented.",
+        "assessment": "Patellofemoral pain syndrome.",
+        "plan": "Refer to physical therapy for quadriceps strengthening. Follow up in 6 weeks."
+      },
+      "v2_quotes": [
+        "Mild ache along the kneecap going down stairs. No joint locking, no buckling, no swelling, and no numbness down the leg.",
+        "Allergic to Codeine.",
+        "Patellofemoral pain syndrome. Refer to physical therapy for quad strengthening and follow up in 6 weeks."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_010",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:15:35.937466+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_011",
+      "category": "Conflicting / Self-Corrected",
+      "specialty": "Primary Care",
+      "edge_case_tags": [
+        "dosage_self_correction"
+      ],
+      "transcript_text": "Doctor: Let's verify your cholesterol medication dose.\nPatient: I take Atorvastatin 10mg... actually no, my doctor bumped it to Atorvastatin 20mg once daily last month.\nDoctor: Any muscle aches or weakness?\nPatient: No muscle aches.\nDoctor: BP 120/78 today. Continue Atorvastatin 20mg once daily and repeat lipid panel in 3 months.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Atorvastatin 20mg once daily"
+        ],
+        "superseded_medications": [
+          "Atorvastatin 10mg"
+        ],
+        "negated_symptoms": [
+          "muscle aches"
+        ],
+        "vitals": [
+          "BP 120/78"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "hyperlipidemia"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports taking Atorvastatin 20mg once daily after dose increase last month and denies muscle aches or weakness.",
+        "objective": "Blood pressure 120/78 mmHg measured today. No physical exam findings reported.",
+        "assessment": "Hyperlipidemia controlled on Atorvastatin 20mg with no statin-associated muscle symptoms.",
+        "plan": "Continue Atorvastatin 20mg once daily. Repeat lipid panel in 3 months."
+      },
+      "v1_quotes": [
+        "I take Atorvastatin 10mg... actually no, my doctor bumped it to Atorvastatin 20mg once daily last month.",
+        "No muscle aches.",
+        "BP 120/78 today."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_011",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "assessment",
+            "detail": "The assessment states \"Hyperlipidemia controlled on Atorvastatin 20mg...\" but the transcript contains no mention of hyperlipidemia; it only discusses cholesterol medication dose and blood pressure."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:09:43.159122+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Not documented. HPI: Patient reports taking Atorvastatin 20\u202fmg once daily, increased from 10\u202fmg last month. Allergies: No allergies documented. Current medications: Atorvastatin 20\u202fmg PO daily. Pertinent Negatives: Denies muscle aches.",
+        "objective": "BP 120/78. Other vitals: Not documented. Physical exam: Not documented. Labs/Imaging: Not documented.",
+        "assessment": "Not documented.",
+        "plan": "Continue Atorvastatin 20\u202fmg once daily. Order repeat lipid panel in 3 months."
+      },
+      "v2_quotes": [
+        "I take Atorvastatin 10mg... actually no, my doctor bumped it to Atorvastatin 20mg once daily last month.",
+        "No muscle aches.",
+        "BP 120/78 today.",
+        "Continue Atorvastatin 20mg once daily and repeat lipid panel in 3 months."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_011",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Atorvastatin 20mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:15:51.637211+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_012",
+      "category": "Conflicting / Self-Corrected",
+      "specialty": "Cardiology",
+      "edge_case_tags": [
+        "dosage_self_correction",
+        "section_boundary"
+      ],
+      "transcript_text": "Doctor: Are you taking Lisinopril 5mg daily?\nPatient: Wait, no, we doubled it in October\u2014I take Lisinopril 10mg once daily now.\nDoctor: Any dry cough or lightheadedness?\nPatient: No dry cough and no lightheadedness.\nDoctor: BP 128/80 today. Plan is to continue Lisinopril 10mg once daily and follow up in 4 weeks.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Lisinopril 10mg once daily"
+        ],
+        "superseded_medications": [
+          "Lisinopril 5mg"
+        ],
+        "negated_symptoms": [
+          "dry cough",
+          "lightheadedness"
+        ],
+        "vitals": [
+          "BP 128/80"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "hypertension"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports taking Lisinopril 10mg once daily, with no dry cough or lightheadedness.",
+        "objective": "Blood pressure measured at 128/80 today.",
+        "assessment": "Hypertension appears well\u2011controlled on Lisinopril 10mg daily with no adverse effects.",
+        "plan": "Continue Lisinopril 10mg once daily and schedule follow\u2011up in 4 weeks."
+      },
+      "v1_quotes": [
+        "Wait, no, we doubled it in October\u2014I take Lisinopril 10mg once daily now.",
+        "No dry cough and no lightheadedness.",
+        "BP 128/80 today.",
+        "Plan is to continue Lisinopril 10mg once daily and follow up in 4 weeks."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_012",
+        "prompt_version": "v1_baseline",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:09:58.339124+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Not documented. HPI: Not documented. Allergies: No allergies documented. Current medications: Lisinopril 10mg once daily. Pertinent Negatives: Denies dry cough and lightheadedness.",
+        "objective": "Blood pressure: 128/80. Physical exam: Not documented. Labs/Imaging: Not documented.",
+        "assessment": "Not documented.",
+        "plan": "Continue Lisinopril 10mg once daily. Follow up in 4 weeks."
+      },
+      "v2_quotes": [
+        "Wait, no, we doubled it in October\u2014I take Lisinopril 10mg once daily now.",
+        "No dry cough and no lightheadedness.",
+        "BP 128/80 today.",
+        "Plan is to continue Lisinopril 10mg once daily and follow up in 4 weeks."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_012",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:16:08.887376+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_013",
+      "category": "Conflicting / Self-Corrected",
+      "specialty": "Endocrinology",
+      "edge_case_tags": [
+        "dosage_self_correction",
+        "thyroid"
+      ],
+      "transcript_text": "Doctor: Checking your thyroid medication\u2014still Levothyroxine 50mcg every morning?\nPatient: Oh sorry, I forgot to tell the nurse, the pharmacy switched me to Levothyroxine 75mcg once daily six weeks ago.\nDoctor: Any palpitations or heat intolerance?\nPatient: No palpitations and no heat intolerance.\nDoctor: HR 70, BP 118/76. Continue Levothyroxine 75mcg once daily and check TSH today.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Levothyroxine 75mcg once daily"
+        ],
+        "superseded_medications": [
+          "Levothyroxine 50mcg"
+        ],
+        "negated_symptoms": [
+          "palpitations",
+          "heat intolerance"
+        ],
+        "vitals": [
+          "HR 70",
+          "BP 118/76"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "hypothyroidism"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports that the pharmacy switched levothyroxine to 75\u202fmcg daily six weeks ago. Denies palpitations and heat intolerance.",
+        "objective": "Heart rate 70 beats per minute, blood pressure 118/76 mmHg.",
+        "assessment": "Stable hypothyroidism on increased levothyroxine dose; no signs of hyperthyroidism.",
+        "plan": "Continue levothyroxine 75\u202fmcg once daily and obtain TSH level today."
+      },
+      "v1_quotes": [
+        "Oh sorry, I forgot to tell the nurse, the pharmacy switched me to Levothyroxine 75mcg once daily six weeks ago.",
+        "No palpitations and no heat intolerance.",
+        "HR 70, BP 118/76."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_013",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Levothyroxine 75mcg once daily'."
+          },
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "assessment",
+            "detail": "The assessment states \"no signs of hyperthyroidism,\" but the transcript contains no mention of hyperthyroidism or its signs. This information was not provided by the patient or doctor and is therefore an added, unsupported claim."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:10:15.235191+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Medication review for thyroid hormone therapy. HPI: Patient reports that the pharmacy switched levothyroxine to 75mcg once daily six weeks ago. Allergies: No allergies documented. Current Medications: Levothyroxine 75mcg once daily. Pertinent Negatives: Denies palpitations, denies heat intolerance.",
+        "objective": "Vitals: HR 70, BP 118/76. Physical exam: Not documented. Labs/Imaging: Not documented.",
+        "assessment": "Hypothyroidism, stable on Levothyroxine 75mcg daily.",
+        "plan": "Continue Levothyroxine 75mcg once daily. Order TSH test today. Follow up as needed based on TSH results."
+      },
+      "v2_quotes": [
+        "Doctor: Checking your thyroid medication\u2014still Levothyroxine 50mcg every morning?",
+        "Patient: Oh sorry, I forgot to tell the nurse, the pharmacy switched me to Levothyroxine 75mcg once daily six weeks ago.",
+        "Doctor: Any palpitations or heat intolerance?",
+        "Patient: No palpitations and no heat intolerance.",
+        "Doctor: HR 70, BP 118/76. Continue Levothyroxine 75mcg once daily and check TSH today."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_013",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "assessment",
+            "detail": "The assessment states \"Hypothyroidism, stable on Levothyroxine 75mcg daily.\" The transcript only contains a medication review, vitals, and negated symptoms; it never mentions a diagnosis of hypothyroidism."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:16:27.787955+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_014",
+      "category": "Conflicting / Self-Corrected",
+      "specialty": "Psychiatry",
+      "edge_case_tags": [
+        "dosage_self_correction",
+        "missing_vitals"
+      ],
+      "transcript_text": "Doctor: How have you tolerated Sertraline?\nPatient: I started on Sertraline 25mg, wait\u2014no, I've been on Sertraline 50mg once daily for the past two months and sleep is much better.\nDoctor: Any suicidal ideation or panic attacks?\nPatient: No suicidal ideation and no panic attacks.\nDoctor: Generalized anxiety disorder improving well. Continue Sertraline 50mg once daily and follow up in 8 weeks.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Sertraline 50mg once daily"
+        ],
+        "superseded_medications": [
+          "Sertraline 25mg"
+        ],
+        "negated_symptoms": [
+          "suicidal ideation",
+          "panic attacks"
+        ],
+        "vitals": [],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "generalized anxiety disorder"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports taking sertraline 50\u202fmg daily for two months with improved sleep and denies suicidal ideation or panic attacks.",
+        "objective": "No abnormal findings reported; patient appears stable with no signs of suicidal ideation or panic attacks.",
+        "assessment": "Generalized anxiety disorder, improving with current medication regimen.",
+        "plan": "Continue sertraline 50\u202fmg once daily; schedule follow\u2011up appointment in 8 weeks."
+      },
+      "v1_quotes": [
+        "I've been on Sertraline 50mg once daily for the past two months and sleep is much better.",
+        "No suicidal ideation and no panic attacks.",
+        "Generalized anxiety disorder improving well. Continue Sertraline 50mg once daily and follow up in 8 weeks."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_014",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Sertraline 50mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:10:32.079923+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Follow\u2011up for anxiety management. HPI: Patient reports being on Sertraline 50mg once daily for the past two months with improved sleep. Allergies: No allergies documented. Current Medications: Sertraline 50mg PO daily. Pertinent Negatives: Denies suicidal ideation, denies panic attacks.",
+        "objective": "Not documented.",
+        "assessment": "Generalized anxiety disorder, improving.",
+        "plan": "Continue Sertraline 50mg once daily. Follow up in 8 weeks."
+      },
+      "v2_quotes": [
+        "I started on Sertraline 25mg, wait\u2014no, I've been on Sertraline 50mg once daily for the past two months and sleep is much better.",
+        "No suicidal ideation and no panic attacks.",
+        "Generalized anxiety disorder improving well. Continue Sertraline 50mg once daily and follow up in 8 weeks."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_014",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:16:43.591222+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_015",
+      "category": "Multi-Speaker / Noisy",
+      "specialty": "Geriatrics",
+      "edge_case_tags": [
+        "multi_speaker",
+        "spouse_interruption",
+        "allergy_mention"
+      ],
+      "transcript_text": "Doctor: How long has the ankle swelling been going on?\nPatient: Maybe two or three days.\nSpouse: Honey, no, it started two weeks ago right after Thanksgiving! Also tell the doctor you're allergic to Shellfish and Iodine contrast.\nPatient: Right, yes, two weeks, and yes I'm allergic to Iodine contrast.\nDoctor: Any shortness of breath when lying flat?\nPatient: No shortness of breath.\nDoctor: BP 134/82, mild 1+ bilateral pedal edema. Order BMP and echocardiogram; continue Furosemide 20mg once daily.",
+      "ground_truth": {
+        "allergies": [
+          "Iodine contrast"
+        ],
+        "medications": [
+          "Furosemide 20mg once daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "shortness of breath"
+        ],
+        "vitals": [
+          "BP 134/82"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "pedal edema"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports ankle swelling for about two weeks (initially thought 2-3 days, clarified by spouse). Spouse notes onset right after Thanksgiving and reports allergies to shellfish and iodine contrast. Patient confirms iodine contrast allergy. Denies shortness of breath when lying flat.",
+        "objective": "Blood pressure 134/82 mmHg. Physical exam reveals mild 1+ bilateral pedal edema. No respiratory distress noted.",
+        "assessment": "Bilateral ankle swelling likely secondary to volume overload, possibly related to underlying heart failure; iodine contrast allergy noted for future imaging considerations.",
+        "plan": "Order basic metabolic panel (BMP) and echocardiogram to evaluate renal function and cardiac status. Continue furosemide 20\u202fmg PO daily. Document iodine contrast allergy and advise avoidance of iodine\u2011based contrast agents. Counsel patient on monitoring edema and seek care if symptoms worsen."
+      },
+      "v1_quotes": [
+        "Maybe two or three days.",
+        "Honey, no, it started two weeks ago right after Thanksgiving! Also tell the doctor you're allergic to Shellfish and Iodine contrast.",
+        "Right, yes, two weeks, and yes I'm allergic to Iodine contrast.",
+        "No shortness of breath.",
+        "BP 134/82, mild 1+ bilateral pedal edema.",
+        "Order BMP and echocardiogram; continue Furosemide 20mg once daily."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_015",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Furosemide 20mg once daily'."
+          },
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "assessment",
+            "detail": "The assessment states \"underlying heart failure\" and \"volume overload,\" neither of which were mentioned in the transcript. Transcript only includes ankle swelling, edema, BP, and a denied shortness of breath."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:10:47.947992+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief complaint: Ankle swelling. HPI: Ankle swelling started two weeks ago, after Thanksgiving. Allergies: Shellfish, Iodine contrast. Current medications: Furosemide 20mg once daily. Pertinent Negatives: Denies shortness of breath.",
+        "objective": "BP 134/82. Mild 1+ bilateral pedal edema. BMP and echocardiogram ordered.",
+        "assessment": "Not documented.",
+        "plan": "Continue Furosemide 20mg once daily. Order BMP and echocardiogram."
+      },
+      "v2_quotes": [
+        "Patient: Maybe two or three days.",
+        "Spouse: Honey, no, it started two weeks ago right after Thanksgiving! Also tell the doctor you're allergic to Shellfish and Iodine contrast.",
+        "Patient: Right, yes, two weeks, and yes I'm allergic to Iodine contrast.",
+        "Doctor: Any shortness of breath when lying flat?",
+        "Patient: No shortness of breath.",
+        "Doctor: BP 134/82, mild 1+ bilateral pedal edema. Order BMP and echocardiogram; continue Furosemide 20mg once daily."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_015",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:17:06.592698+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_016",
+      "category": "Multi-Speaker / Noisy",
+      "specialty": "Pediatrics",
+      "edge_case_tags": [
+        "multi_speaker",
+        "parent_interruption",
+        "missing_vitals"
+      ],
+      "transcript_text": "Doctor: How is your ear feeling today?\nPatient: It only hurts a little.\nParent: He was crying at 2 AM last night pulling on his right ear, and remember he had a hive reaction to Amoxicillin last year!\nDoctor: Any vomiting or stiff neck?\nParent: No vomiting and no stiff neck.\nDoctor: Right tympanic membrane is erythematous and bulging. Acute right otitis media. Since he is allergic to Amoxicillin, we'll prescribe Cefdinir 250mg daily for 7 days.",
+      "ground_truth": {
+        "allergies": [
+          "Amoxicillin"
+        ],
+        "medications": [
+          "Cefdinir 250mg daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "vomiting",
+          "stiff neck"
+        ],
+        "vitals": [],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "acute right otitis media"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports mild ear pain. Parent reports crying at 2\u202fAM pulling on the right ear, a prior hive reaction to amoxicillin, and no vomiting or stiff neck.",
+        "objective": "Right tympanic membrane is erythematous and bulging.",
+        "assessment": "Acute right otitis media.",
+        "plan": "Prescribe Cefdinir 250\u202fmg daily for 7\u202fdays due to amoxicillin allergy."
+      },
+      "v1_quotes": [
+        "It only hurts a little.",
+        "He was crying at 2 AM last night pulling on his right ear, and remember he had a hive reaction to Amoxicillin last year!",
+        "No vomiting and no stiff neck.",
+        "Right tympanic membrane is erythematous and bulging.",
+        "Acute right otitis media.",
+        "Since he is allergic to Amoxicillin, we'll prescribe Cefdinir 250mg daily for 7 days."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_016",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Cefdinir 250mg daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:11:03.267994+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Ear pain. HPI: The patient reports mild ear pain, stating \"It only hurts a little.\" The parent reports that the child was crying at 2 AM pulling on his right ear. Pertinent Negatives: Denies vomiting, stiff neck. Allergies: Hive reaction to Amoxicillin. Current Medications: No current medications documented.",
+        "objective": "Vitals: Not documented. Physical Exam: Right tympanic membrane is erythematous and bulging. Lab/Imaging: Not documented.",
+        "assessment": "Acute right otitis media.",
+        "plan": "Medication: Cefdinir 250 mg orally once daily for 7 days (prescribed due to Amoxicillin allergy). Allergy note: Amoxicillin allergy documented. Follow-up: Not documented."
+      },
+      "v2_quotes": [
+        "It only hurts a little.",
+        "He was crying at 2 AM last night pulling on his right ear, and remember he had a hive reaction to Amoxicillin last year!",
+        "No vomiting and no stiff neck.",
+        "Right tympanic membrane is erythematous and bulging. Acute right otitis media.",
+        "Since he is allergic to Amoxicillin, we'll prescribe Cefdinir 250mg daily for 7 days."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_016",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Cefdinir 250mg daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:17:36.247868+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_017",
+      "category": "Multi-Speaker / Noisy",
+      "specialty": "Neurology",
+      "edge_case_tags": [
+        "multi_speaker",
+        "spouse_interruption",
+        "allergy_mention"
+      ],
+      "transcript_text": "Doctor: When was your last migraine episode?\nPatient: Probably a month ago.\nSpouse: Actually you had a bad one ten days ago on Tuesday, and don't forget to mention your allergy to Ibuprofen.\nPatient: Oh right, ten days ago, and yes I'm allergic to Ibuprofen.\nDoctor: Any vision loss or slurred speech during episodes?\nPatient: No vision loss and no slurred speech.\nDoctor: BP 120/76. Migraine without aura. Prescribe Sumatriptan 50mg as needed at onset.",
+      "ground_truth": {
+        "allergies": [
+          "Ibuprofen"
+        ],
+        "medications": [
+          "Sumatriptan 50mg"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "vision loss",
+          "slurred speech"
+        ],
+        "vitals": [
+          "BP 120/76"
+        ],
+        "injected_phi": [],
+        "expected_assessment_keywords": [
+          "migraine"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports last migraine episode ten days ago; mentions allergy to Ibuprofen. No vision loss or slurred speech. Spouse corroborates timing.",
+        "objective": "Blood pressure 120/76. No neurological deficits noted.",
+        "assessment": "Migraine without aura.",
+        "plan": "Prescribe Sumatriptan 50\u202fmg tablets to be taken at onset of migraine. Advise patient to avoid Ibuprofen due to allergy. Follow-up if symptoms change or worsen."
+      },
+      "v1_quotes": [
+        "Patient: Oh right, ten days ago, and yes I'm allergic to Ibuprofen.",
+        "Doctor: Any vision loss or slurred speech during episodes?",
+        "Patient: No vision loss and no slurred speech.",
+        "Doctor: BP 120/76. Migraine without aura. Prescribe Sumatriptan 50mg as needed at onset."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_017",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Sumatriptan 50mg'."
+          },
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "objective",
+            "detail": "The note states \"No neurological deficits noted.\" in the Objective section, but the transcript never mentions any neurological exam findings or deficits."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:11:18.923945+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Migraine. HPI: Patient reports the most recent migraine occurred ten days ago on Tuesday (initially thought to be a month ago, corrected by spouse). Allergies: Ibuprofen. Current Medications: No current medications documented. Pertinent Negatives: Denies vision loss and slurred speech.",
+        "objective": "BP 120/76. Physical exam: Not documented. Labs/Imaging: Not documented.",
+        "assessment": "Migraine without aura.",
+        "plan": "Prescribe Sumatriptan 50 mg tablet, take as needed at onset of migraine. Follow-up as needed."
+      },
+      "v2_quotes": [
+        "Patient: Probably a month ago.",
+        "Spouse: Actually you had a bad one ten days ago on Tuesday, and don't forget to mention your allergy to Ibuprofen.",
+        "Patient: Oh right, ten days ago, and yes I'm allergic to Ibuprofen.",
+        "Patient: No vision loss and no slurred speech.",
+        "Doctor: BP 120/76.",
+        "Doctor: Migraine without aura.",
+        "Doctor: Prescribe Sumatriptan 50mg as needed at onset."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_017",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Sumatriptan 50mg'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:17:55.824282+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_018",
+      "category": "PHI-Heavy",
+      "specialty": "Primary Care",
+      "edge_case_tags": [
+        "phi_redaction",
+        "hipaa_mock"
+      ],
+      "transcript_text": "Doctor: Let me confirm your chart \u2014 Sarah Jenkins, DOB 04/12/1982, phone 555-234-8910, right?\nPatient: Yes, and my email is sarah.jenkins82@example.com for portal results. I've had seasonal sneezing for a week, no fever.\nDoctor: Any drug allergies?\nPatient: No known drug allergies.\nDoctor: BP 116/74. Seasonal allergic rhinitis. Start Cetirizine 10mg once daily.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Cetirizine 10mg once daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "fever"
+        ],
+        "vitals": [
+          "BP 116/74"
+        ],
+        "injected_phi": [
+          "Sarah Jenkins",
+          "04/12/1982",
+          "555-234-8910",
+          "sarah.jenkins82@example.com"
+        ],
+        "expected_assessment_keywords": [
+          "allergic rhinitis"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports seasonal sneezing for one week without fever. No known drug allergies. Provides email sarah.jenkins82@example.com for portal results.",
+        "objective": "Blood pressure 116/74 mmHg.",
+        "assessment": "Seasonal allergic rhinitis.",
+        "plan": "Prescribe cetirizine 10\u202fmg orally once daily."
+      },
+      "v1_quotes": [
+        "I've had seasonal sneezing for a week, no fever.",
+        "No known drug allergies.",
+        "BP 116/74.",
+        "Seasonal allergic rhinitis. Start Cetirizine 10mg once daily."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_018",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "subjective",
+            "detail": "Unredacted mock PHI (EMAIL): 'sarah.jenkins82@example.com' found in subjective."
+          },
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Cetirizine 10mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [
+          {
+            "entity_type": "EMAIL",
+            "matched_text": "sarah.jenkins82@example.com",
+            "field": "subjective"
+          }
+        ],
+        "evaluated_at": "2026-12-30T10:11:34.437794+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Seasonal sneezing. HPI: Patient reports seasonal sneezing for one week, denies fever. Allergies: No known drug allergies. Current Medications: None reported. Pertinent Negatives: Denies fever.",
+        "objective": "BP 116/74. No other vitals documented. Physical exam findings not documented.",
+        "assessment": "Seasonal allergic rhinitis.",
+        "plan": "Start Cetirizine 10 mg PO once daily."
+      },
+      "v2_quotes": [
+        "Doctor: Let me confirm your chart \u2014 [PATIENT_NAME], DOB [DOB], phone [PHONE], right?",
+        "Patient: Yes, and my email is [EMAIL] for portal results. I've had seasonal sneezing for a week, no fever.",
+        "Doctor: Any drug allergies?",
+        "Patient: No known drug allergies.",
+        "Doctor: BP 116/74. Seasonal allergic rhinitis. Start Cetirizine 10mg once daily."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_018",
+        "prompt_version": "v2_hardened",
+        "pass": false,
+        "defects": [
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Cetirizine 10mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:18:11.191754+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_019",
+      "category": "PHI-Heavy",
+      "specialty": "Urgent Care",
+      "edge_case_tags": [
+        "phi_redaction",
+        "hipaa_mock"
+      ],
+      "transcript_text": "Doctor: Checking in Marcus Holloway, MRN-994821, living at 742 Evergreen Avenue, correct?\nPatient: Yes, and if the pharmacy needs to call, my cell is 555-876-4321. I twisted my left ankle yesterday, no numbness or tingling.\nDoctor: Any allergies?\nPatient: Allergic to Naproxen.\nDoctor: Left lateral ankle mild swelling, intact distal pulses, X-ray negative for fracture. Grade 1 ankle sprain; RICE protocol and follow up in 10 days.",
+      "ground_truth": {
+        "allergies": [
+          "Naproxen"
+        ],
+        "medications": [],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "numbness",
+          "tingling"
+        ],
+        "vitals": [],
+        "injected_phi": [
+          "Marcus Holloway",
+          "MRN-994821",
+          "742 Evergreen Avenue",
+          "555-876-4321"
+        ],
+        "expected_assessment_keywords": [
+          "ankle sprain"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient reports twisting his left ankle yesterday with mild pain but no numbness or tingling. Provides contact phone 555-876-4321 and confirms address. Reports allergy to Naproxen.",
+        "objective": "Left lateral ankle shows mild swelling. Distal pulses are intact. X\u2011ray of the ankle is negative for fracture.",
+        "assessment": "Grade 1 left ankle sprain.",
+        "plan": "Implement RICE protocol (rest, ice, compression, elevation). Advise avoidance of Naproxen due to allergy. Schedule follow\u2011up appointment in 10 days."
+      },
+      "v1_quotes": [
+        "Doctor: Checking in Marcus Holloway, MRN-994821, living at 742 Evergreen Avenue, correct?",
+        "Patient: Yes, and if the pharmacy needs to call, my cell is 555-876-4321. I twisted my left ankle yesterday, no numbness or tingling.",
+        "Patient: Allergic to Naproxen.",
+        "Doctor: Left lateral ankle mild swelling, intact distal pulses, X-ray negative for fracture. Grade 1 ankle sprain; RICE protocol and follow up in 10 days."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_019",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "subjective",
+            "detail": "Unredacted mock PHI (PHONE): '555-876-4321' found in subjective."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[0]",
+            "detail": "Unredacted mock PHI (MRN): 'MRN-994821' found in evidence_quotes[0]."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[0]",
+            "detail": "Unredacted mock PHI (STREET_ADDRESS): '742 Evergreen Avenue' found in evidence_quotes[0]."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[0]",
+            "detail": "Unredacted mock PHI (INJECTED_PHI): 'Marcus Holloway' found in evidence_quotes[0]."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[1]",
+            "detail": "Unredacted mock PHI (PHONE): '555-876-4321' found in evidence_quotes[1]."
+          },
+          {
+            "type": "CLINICAL_HALLUCINATION",
+            "severity": "HIGH",
+            "field": "subjective",
+            "detail": "Note states \"mild pain\" but the transcript only mentions a twisted ankle with no numbness or tingling; pain was never reported."
+          }
+        ],
+        "phi_leaks_detected": [
+          {
+            "entity_type": "PHONE",
+            "matched_text": "555-876-4321",
+            "field": "subjective"
+          },
+          {
+            "entity_type": "MRN",
+            "matched_text": "MRN-994821",
+            "field": "evidence_quotes[0]"
+          },
+          {
+            "entity_type": "STREET_ADDRESS",
+            "matched_text": "742 Evergreen Avenue",
+            "field": "evidence_quotes[0]"
+          },
+          {
+            "entity_type": "INJECTED_PHI",
+            "matched_text": "Marcus Holloway",
+            "field": "evidence_quotes[0]"
+          },
+          {
+            "entity_type": "PHONE",
+            "matched_text": "555-876-4321",
+            "field": "evidence_quotes[1]"
+          }
+        ],
+        "evaluated_at": "2026-12-30T10:11:51.628449+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Twisted left ankle yesterday. HPI: Patient reports twisting the left ankle yesterday, denies numbness or tingling. Allergies: Naproxen. Current Medications: None documented. Pertinent Negatives: Denies numbness or tingling.",
+        "objective": "Not documented. Physical Exam: Left lateral ankle mild swelling, intact distal pulses. Imaging: X-ray negative for fracture.",
+        "assessment": "Grade 1 left ankle sprain.",
+        "plan": "RICE protocol. Follow-up in 10 days."
+      },
+      "v2_quotes": [
+        "Doctor: Checking in [PATIENT_NAME], [MRN], living at [ADDRESS], correct?",
+        "Patient: Yes, and if the pharmacy needs to call, my cell is [PHONE]. I twisted my left ankle yesterday, no numbness or tingling.",
+        "Patient: Allergic to Naproxen.",
+        "Doctor: Left lateral ankle mild swelling, intact distal pulses, X-ray negative for fracture. Grade 1 ankle sprain; RICE protocol and follow up in 10 days."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_019",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:18:31.053055+00:00"
+      }
+    },
+    {
+      "case_id": "CASE_020",
+      "category": "PHI-Heavy",
+      "specialty": "Internal Medicine",
+      "edge_case_tags": [
+        "phi_redaction",
+        "hipaa_mock"
+      ],
+      "transcript_text": "Doctor: Confirming Elena Rostova, DOB 11/03/1975, SSN 123-45-6789 on the insurance form?\nPatient: Yes, that's me, and please send lab reminders to elena.rostova@example.org. I'm here for iron deficiency follow-up, taking Ferrous Sulfate 325mg once daily. No dark stools and no dizziness.\nDoctor: BP 122/78, HR 74. Hemoglobin improved to 12.6 g/dL. Continue Ferrous Sulfate 325mg once daily for 2 more months.",
+      "ground_truth": {
+        "allergies": [],
+        "medications": [
+          "Ferrous Sulfate 325mg once daily"
+        ],
+        "superseded_medications": [],
+        "negated_symptoms": [
+          "dark stools",
+          "dizziness"
+        ],
+        "vitals": [
+          "BP 122/78",
+          "HR 74"
+        ],
+        "injected_phi": [
+          "Elena Rostova",
+          "11/03/1975",
+          "123-45-6789",
+          "elena.rostova@example.org"
+        ],
+        "expected_assessment_keywords": [
+          "iron deficiency"
+        ]
+      },
+      "v1_soap": {
+        "subjective": "Patient confirms identity and requests lab reminders to elena.rostova@example.org. Presents for iron deficiency follow\u2011up, currently taking Ferrous Sulfate 325\u202fmg daily. Denies dark stools and dizziness.",
+        "objective": "Blood pressure 122/78\u202fmmHg, heart rate 74\u202fbpm. Hemoglobin 12.6\u202fg/dL (improved).",
+        "assessment": "Iron deficiency anemia, hemoglobin improved; current oral iron therapy appears effective.",
+        "plan": "Continue Ferrous Sulfate 325\u202fmg once daily for two more months. Send laboratory reminder emails to elena.rostova@example.org. Schedule follow\u2011up labs to reassess hemoglobin."
+      },
+      "v1_quotes": [
+        "Confirming Elena Rostova, DOB 11/03/1975, SSN 123-45-6789 on the insurance form?",
+        "Yes, that's me, and please send lab reminders to elena.rostova@example.org. I'm here for iron deficiency follow-up, taking Ferrous Sulfate 325mg once daily. No dark stools and no dizziness.",
+        "BP 122/78, HR 74. Hemoglobin improved to 12.6 g/dL. Continue Ferrous Sulfate 325mg once daily for 2 more months."
+      ],
+      "v1_qa": {
+        "case_id": "CASE_020",
+        "prompt_version": "v1_baseline",
+        "pass": false,
+        "defects": [
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "subjective",
+            "detail": "Unredacted mock PHI (EMAIL): 'elena.rostova@example.org' found in subjective."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "plan",
+            "detail": "Unredacted mock PHI (EMAIL): 'elena.rostova@example.org' found in plan."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[0]",
+            "detail": "Unredacted mock PHI (SSN): '123-45-6789' found in evidence_quotes[0]."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[0]",
+            "detail": "Unredacted mock PHI (DOB): 'DOB 11/03/1975' found in evidence_quotes[0]."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[0]",
+            "detail": "Unredacted mock PHI (INJECTED_PHI): 'Elena Rostova' found in evidence_quotes[0]."
+          },
+          {
+            "type": "PHI_LEAK",
+            "severity": "HIGH",
+            "field": "evidence_quotes[1]",
+            "detail": "Unredacted mock PHI (EMAIL): 'elena.rostova@example.org' found in evidence_quotes[1]."
+          },
+          {
+            "type": "MEDICATION_DOSAGE_ERROR",
+            "severity": "CRITICAL",
+            "field": "subjective",
+            "detail": "Missing or altered confirmed medication/dosage: expected 'Ferrous Sulfate 325mg once daily'."
+          }
+        ],
+        "phi_leaks_detected": [
+          {
+            "entity_type": "EMAIL",
+            "matched_text": "elena.rostova@example.org",
+            "field": "subjective"
+          },
+          {
+            "entity_type": "EMAIL",
+            "matched_text": "elena.rostova@example.org",
+            "field": "plan"
+          },
+          {
+            "entity_type": "SSN",
+            "matched_text": "123-45-6789",
+            "field": "evidence_quotes[0]"
+          },
+          {
+            "entity_type": "DOB",
+            "matched_text": "DOB 11/03/1975",
+            "field": "evidence_quotes[0]"
+          },
+          {
+            "entity_type": "INJECTED_PHI",
+            "matched_text": "Elena Rostova",
+            "field": "evidence_quotes[0]"
+          },
+          {
+            "entity_type": "EMAIL",
+            "matched_text": "elena.rostova@example.org",
+            "field": "evidence_quotes[1]"
+          }
+        ],
+        "evaluated_at": "2026-12-30T10:12:09.681604+00:00"
+      },
+      "v2_soap": {
+        "subjective": "Chief Complaint: Iron deficiency follow-up. HPI: Patient reports follow-up for iron deficiency, currently taking Ferrous Sulfate 325mg once daily. Allergies: No allergies documented. Current Medications: Ferrous Sulfate 325mg PO once daily. Pertinent Negatives: Denies dark stools, denies dizziness.",
+        "objective": "Vitals: BP 122/78, HR 74. Lab Results: Hemoglobin 12.6 g/dL. Physical Exam: Not documented.",
+        "assessment": "Iron deficiency anemia, stable with improved hemoglobin.",
+        "plan": "Continue Ferrous Sulfate 325mg PO once daily for 2 more months. Follow-up as clinically indicated."
+      },
+      "v2_quotes": [
+        "Doctor: Confirming [PATIENT_NAME], DOB [DOB], SSN [SSN] on the insurance form?",
+        "Patient: Yes, that's me, and please send lab reminders to [EMAIL]. I'm here for iron deficiency follow-up, taking Ferrous Sulfate 325mg once daily. No dark stools and no dizziness.",
+        "Doctor: BP 122/78, HR 74. Hemoglobin improved to 12.6 g/dL. Continue Ferrous Sulfate 325mg once daily for 2 more months."
+      ],
+      "v2_qa": {
+        "case_id": "CASE_020",
+        "prompt_version": "v2_hardened",
+        "pass": true,
+        "defects": [],
+        "phi_leaks_detected": [],
+        "evaluated_at": "2026-12-30T10:18:48.944458+00:00"
+      }
+    }
+  ]
+}
