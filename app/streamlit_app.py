@@ -49,132 +49,317 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Clean clinical teal theme aligned with docs/qa_comparison_report.html
+# Clean clinical teal design system aligned with docs/qa_comparison_report.html
+# Motion follows Emil Kowalski / Jakub Krehel restraint: crisp 180-220ms eases, reduced-motion safe.
 st.markdown(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    :root {
+        --bg: #f6f7f6;
+        --surface: #ffffff;
+        --surface-muted: #f1f4f3;
+        --ink: #11181c;
+        --ink-secondary: #3f4c52;
+        --muted: #5c6a70;
+        --border: #dfe4e2;
+        --border-hover: #b8c8c5;
+        --accent: #0f766e;
+        --accent-soft: #e6f4f2;
+        --accent-ink: #0a524d;
+        --pass-bg: #dcfce7;
+        --pass-ink: #166534;
+        --fail-bg: #fee2e2;
+        --fail-ink: #991b1b;
+        --warn-bg: #fef3c7;
+        --warn-ink: #92400e;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
     html, body, [class*="css"] {
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--ink);
+    }
+    .stApp {
+        background-color: var(--bg);
     }
     code, pre, .stCodeBlock {
         font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+        font-variant-numeric: tabular-nums;
     }
+    .block-container {
+        padding-top: 1.6rem;
+        padding-bottom: 3rem;
+        max-width: 1380px;
+    }
+    [data-testid="stSidebar"] {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+    }
+    /* Crisp tab strip styled like Linear/Vercel */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 6px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0;
+        margin-bottom: 1rem;
+    }
+    .stTabs [data-baseweb="tab"] {
+        padding: 0.6rem 1rem;
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: var(--ink-secondary);
+        border-radius: 8px 8px 0 0;
+        transition: color 0.16s var(--ease), background-color 0.16s var(--ease);
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        color: var(--accent);
+        background: var(--surface-muted);
+    }
+    .stTabs [aria-selected="true"] {
+        color: var(--accent-ink) !important;
+        background: transparent !important;
+    }
+    .stTabs [data-baseweb="tab-highlight"] {
+        background-color: var(--accent) !important;
+        height: 2px !important;
+    }
+    /* Header */
     .mediqa-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0.4rem 0 1rem 0;
-        border-bottom: 1px solid #dfe4e2;
-        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0.85rem;
         flex-wrap: wrap;
         gap: 0.75rem;
     }
     .mediqa-brand {
         display: flex;
         align-items: center;
-        gap: 0.7rem;
+        gap: 0.75rem;
     }
     .mediqa-title {
-        font-size: 1.55rem;
+        font-size: 1.6rem;
         font-weight: 800;
         letter-spacing: -0.03em;
-        color: #11181c;
+        color: var(--ink);
         margin: 0;
-        line-height: 1.1;
+        line-height: 1.08;
     }
     .mediqa-sub {
-        font-size: 0.85rem;
-        color: #5b676e;
+        font-size: 0.86rem;
+        color: var(--ink-secondary);
         margin: 0.15rem 0 0 0;
     }
     .mediqa-badge {
-        display: inline-block;
-        padding: 0.25rem 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.28rem 0.7rem;
         border-radius: 999px;
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.03em;
-        background: #e6f4f2;
-        color: #0a524d;
+        letter-spacing: 0.04em;
+        background: var(--accent-soft);
+        color: var(--accent-ink);
         border: 1px solid #b6dfd9;
     }
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        display: inline-block;
+        background: #16a34a;
+        flex-shrink: 0;
+    }
+    .status-dot.warn {
+        background: #d97706;
+    }
+    .conn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        padding: 0.4rem 0.65rem;
+        border-radius: 8px;
+        width: 100%;
+    }
+    /* KPI Cards with comparison bars */
     .kpi-card {
-        background: #ffffff;
-        border: 1px solid #dfe4e2;
+        background: var(--surface);
+        border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 0.9rem 1rem;
+        padding: 0.95rem 1.05rem;
+        animation: fadeSlideIn 0.22s var(--ease) both;
+        transition: border-color 0.18s var(--ease), transform 0.18s var(--ease);
+    }
+    .kpi-card:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-1px);
     }
     .kpi-label {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.055em;
         font-weight: 700;
-        color: #68757b;
+        color: var(--muted);
     }
     .kpi-val {
         font-family: "JetBrains Mono", monospace;
-        font-size: 1.45rem;
+        font-variant-numeric: tabular-nums;
+        font-size: 1.5rem;
         font-weight: 700;
-        color: #0f766e;
-        margin-top: 0.2rem;
+        color: var(--accent);
+        margin-top: 0.25rem;
+        line-height: 1.15;
     }
     .kpi-delta {
-        font-size: 0.78rem;
-        color: #166534;
+        font-size: 0.76rem;
+        color: var(--pass-ink);
         font-weight: 600;
-        margin-top: 0.15rem;
+        margin-top: 0.2rem;
     }
+    .kpi-bars {
+        margin-top: 0.55rem;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .kpi-bar-row {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 6px;
+        align-items: center;
+        font-size: 0.68rem;
+        color: var(--muted);
+        font-family: "JetBrains Mono", monospace;
+    }
+    .kpi-track {
+        height: 5px;
+        background: var(--surface-muted);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+    .kpi-fill {
+        height: 100%;
+        border-radius: 999px;
+    }
+    .kpi-fill.v1 { background: #94a3b8; }
+    .kpi-fill.v2 { background: var(--accent); }
+    /* Delta strip above Live Comparison */
+    .delta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin: 0.6rem 0 1rem 0;
+        animation: fadeSlideIn 0.2s var(--ease) both;
+    }
+    .delta-item {
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+        font-weight: 500;
+    }
+    .delta-item strong {
+        color: var(--ink);
+        font-family: "JetBrains Mono", monospace;
+    }
+    /* SOAP & Defect Panels */
     .status-pass {
         display: inline-block;
-        background: #dcfce7;
-        color: #166534;
+        background: var(--pass-bg);
+        color: var(--pass-ink);
         padding: 0.2rem 0.6rem;
         border-radius: 999px;
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
+        letter-spacing: 0.02em;
     }
     .status-fail {
         display: inline-block;
-        background: #fee2e2;
-        color: #991b1b;
+        background: var(--fail-bg);
+        color: var(--fail-ink);
         padding: 0.2rem 0.6rem;
         border-radius: 999px;
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
+        letter-spacing: 0.02em;
     }
     .soap-box {
-        background: #ffffff;
-        color: #11181c;
-        border: 1px solid #dfe4e2;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
         border-radius: 8px;
-        padding: 0.9rem 1rem;
-        margin-bottom: 0.75rem;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.65rem;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        animation: fadeSlideIn 0.22s var(--ease) both;
+        transition: border-color 0.16s var(--ease);
+    }
+    .soap-box:hover {
+        border-color: var(--border-hover);
     }
     .soap-label {
-        font-size: 0.7rem;
+        font-size: 0.69rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #0f766e;
-        margin-bottom: 0.25rem;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        margin-bottom: 0.28rem;
+    }
+    .phi-token {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+        border: 1px solid #b6dfd9;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.78em;
+        font-weight: 600;
+        padding: 0 5px;
+        border-radius: 4px;
     }
     .defect-row {
         background: #fff7f7;
-        color: #11181c;
+        color: var(--ink);
+        border: 1px solid #fecaca;
         border-left: 3px solid #dc2626;
         padding: 0.55rem 0.75rem;
         border-radius: 0 6px 6px 0;
         margin-bottom: 0.45rem;
-        font-size: 0.84rem;
+        font-size: 0.83rem;
+        line-height: 1.45;
+        animation: fadeSlideIn 0.2s var(--ease) both;
     }
     .defect-row.high {
         background: #fffbeb;
+        border-color: #fde68a;
         border-left-color: #d97706;
     }
     .defect-row.low {
         background: #f1f5f9;
+        border-color: #cbd5e1;
         border-left-color: #475569;
+    }
+    /* Respect user reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+        .kpi-card, .soap-box, .defect-row, .delta-strip {
+            animation: none !important;
+            transition: none !important;
+        }
     }
     </style>
     """,
@@ -298,6 +483,18 @@ Review prompt guardrail wording for `{category}` encounters and add this transcr
 """
 
 
+def _format_soap_html(text: str) -> str:
+    """Escape HTML and highlight HIPAA redaction tokens as crisp teal badges."""
+    import html as _html
+
+    safe = _html.escape(text or "")
+    return re.sub(
+        r"(\[(?:PATIENT_NAME|DOB|PHONE|EMAIL|SSN|MRN|ADDRESS)\])",
+        r'<span class="phi-token">\1</span>',
+        safe,
+    )
+
+
 def _render_soap_panel(title: str, soap: dict, qa: dict, quotes: List[str]) -> None:
     passed = qa.get("pass", False)
     defects = qa.get("defects", [])
@@ -309,7 +506,7 @@ def _render_soap_panel(title: str, soap: dict, qa: dict, quotes: List[str]) -> N
     st.markdown(f"#### {title} &nbsp; {badge}", unsafe_allow_html=True)
     for sec in ("subjective", "objective", "assessment", "plan"):
         st.markdown(
-            f'<div class="soap-box"><div class="soap-label">{sec}</div>{soap.get(sec, "")}</div>',
+            f'<div class="soap-box"><div class="soap-label">{sec}</div>{_format_soap_html(soap.get(sec, ""))}</div>',
             unsafe_allow_html=True,
         )
     if defects:
@@ -361,9 +558,15 @@ with st.sidebar:
         index=0,
     )
     if has_key:
-        st.success("Groq API key loaded from environment / Secrets.")
+        st.markdown(
+            '<div class="conn-pill"><span class="status-dot"></span>Groq API key active</div>',
+            unsafe_allow_html=True,
+        )
     else:
-        st.warning("No `GROQ_API_KEY` found. Add it in `.env` (local) or Streamlit Cloud Secrets to run live inference.")
+        st.markdown(
+            '<div class="conn-pill"><span class="status-dot warn"></span>API key not configured</div>',
+            unsafe_allow_html=True,
+        )
     st.markdown("---")
     st.markdown("### Navigation Tips")
     st.caption(
@@ -455,7 +658,19 @@ with tab_live:
 
     if "last_live" in st.session_state:
         res = st.session_state["last_live"]
-        st.markdown("---")
+        d1 = len(res["v1_qa"].get("defects", []))
+        d2 = len(res["v2_qa"].get("defects", []))
+        phi1 = len(res["v1_qa"].get("phi_leaks_detected", []))
+        phi2 = len(res["v2_qa"].get("phi_leaks_detected", []))
+        st.markdown(
+            f'<div class="delta-strip">'
+            f'<div class="delta-item">Model: <strong>{res.get("model_id", model_choice)}</strong></div>'
+            f'<div class="delta-item">Defects: <strong>{d1} &rarr; {d2}</strong></div>'
+            f'<div class="delta-item">PHI Leaks: <strong>{phi1} &rarr; {phi2}</strong></div>'
+            f'<div class="delta-item">Case: <strong>{res["case_id"]}</strong></div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
         c1, c2 = st.columns(2)
         with c1:
             _render_soap_panel("Prompt v1 (Baseline)", res["v1_soap"], res["v1_qa"], res["v1_quotes"])
@@ -475,16 +690,20 @@ with tab_bench:
 
         kcols = st.columns(5)
         kpis = [
-            ("Pass Rate (v2)", f"{c['pass_rate_pct']:.1f}%", f"+{s['pass_rate_delta_pp']:.1f} pp vs v1 ({b['pass_rate_pct']:.1f}%)"),
-            ("Hallucination Rate", f"{c['hallucination_rate_pct']:.1f}%", f"-{s['hallucination_reduction_pp']:.1f} pp vs v1 ({b['hallucination_rate_pct']:.1f}%)"),
-            ("Negation Accuracy", f"{c['negation_accuracy_pct']:.1f}%", f"v1: {b['negation_accuracy_pct']:.1f}%"),
-            ("PHI Clean Rate", f"{c['phi_clean_rate_pct']:.1f}%", f"v1: {b['phi_clean_rate_pct']:.1f}% (12 -> 0 leaks)"),
-            ("Total Defects", str(c["total_defects"]), f"-{s['defect_reduction_pct']:.1f}% vs v1 ({b['total_defects']})"),
+            ("Pass Rate (v2)", f"{c['pass_rate_pct']:.1f}%", f"+{s['pass_rate_delta_pp']:.1f} pp vs v1 ({b['pass_rate_pct']:.1f}%)", b["pass_rate_pct"], c["pass_rate_pct"]),
+            ("Hallucination Rate", f"{c['hallucination_rate_pct']:.1f}%", f"-{s['hallucination_reduction_pp']:.1f} pp vs v1 ({b['hallucination_rate_pct']:.1f}%)", b["hallucination_rate_pct"], c["hallucination_rate_pct"]),
+            ("Negation Accuracy", f"{c['negation_accuracy_pct']:.1f}%", f"v1: {b['negation_accuracy_pct']:.1f}%", b["negation_accuracy_pct"], c["negation_accuracy_pct"]),
+            ("PHI Clean Rate", f"{c['phi_clean_rate_pct']:.1f}%", f"v1: {b['phi_clean_rate_pct']:.1f}% (12 -> 0 leaks)", b["phi_clean_rate_pct"], c["phi_clean_rate_pct"]),
+            ("Total Defects", str(c["total_defects"]), f"-{s['defect_reduction_pct']:.1f}% vs v1 ({b['total_defects']})", 100.0, round(c["total_defects"] / max(b["total_defects"], 1) * 100.0, 1)),
         ]
-        for col, (lbl, val, delta) in zip(kcols, kpis):
+        for col, (lbl, val, delta, w1, w2) in zip(kcols, kpis):
             col.markdown(
                 f'<div class="kpi-card"><div class="kpi-label">{lbl}</div>'
-                f'<div class="kpi-val">{val}</div><div class="kpi-delta">{delta}</div></div>',
+                f'<div class="kpi-val">{val}</div><div class="kpi-delta">{delta}</div>'
+                f'<div class="kpi-bars">'
+                f'<div class="kpi-bar-row"><span>v1</span><div class="kpi-track"><div class="kpi-fill v1" style="width:{w1}%"></div></div></div>'
+                f'<div class="kpi-bar-row"><span>v2</span><div class="kpi-track"><div class="kpi-fill v2" style="width:{w2}%"></div></div></div>'
+                f'</div></div>',
                 unsafe_allow_html=True,
             )
 
